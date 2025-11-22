@@ -1,0 +1,409 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Registro de Juegos y Rutinas</title>
+<style>
+body, html {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.main-container {
+  width: 450px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  padding: 20px;
+  box-sizing: border-box;
+  display: none; /* <-- oculto hasta login exitoso */
+}
+h4 {
+  text-align: center;
+  font-size: 18px;
+  margin-bottom: 15px;
+  color: #2c3e50;
+}
+.tab-container {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 20px;
+}
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  cursor: pointer;
+  background: #e0e0e0;
+  border-radius: 5px 5px 0 0;
+  font-weight: bold;
+  transition: background 0.3s;
+  font-size: 14px;
+}
+.tab.active {
+  background: #2980b9;
+  color: #fff;
+}
+form {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+form.active {
+  display: block;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+label { display: block; font-weight: bold; margin-bottom: 5px; }
+input[type="text"], textarea, select {
+  width: 100%;
+  padding: 8px;
+  font-size: 14px;
+  margin-bottom: 15px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+textarea { resize: vertical; }
+button {
+  width: 100%;
+  padding: 10px 20px;
+  font-size: 16px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  background: #2980b9;
+  color: #fff;
+  transition: background 0.2s, transform 0.1s;
+}
+button:hover { background-color: #1c5980; }
+button.active { transform: scale(0.97); }
+
+.back-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+.back-buttons button {
+  flex: 1;
+  margin: 0 5px;
+  background: #ddd;
+  color: #000;
+}
+.back-buttons button:hover { background: #bbb; }
+
+#listaJuegos {
+  border-top: 1px solid #ddd;
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.juego-item {
+  border: 1px solid #2980b9;
+  border-radius: 3px;
+  padding: 5px 10px;
+  margin-bottom: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+.remove-btn {
+  background: transparent;
+  color: red;
+  border: 1px solid red;
+  border-radius: 3px;
+  cursor: pointer;
+  padding: 1px 4px;
+  font-size: 12px;
+  line-height: 1;
+  width: 20px;
+  height: 20px;
+  text-align: center;
+}
+.remove-btn:hover {
+  background: red;
+  color: #fff;
+}
+#addJuegoBtn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: #2980b9;
+  color: #fff;
+  border-radius: 4px;
+  font-size: 18px;
+  line-height: 1;
+  text-align: center;
+}
+#addJuegoBtn:hover { background: #1c5980; }
+
+/* Mensajes secuenciales */
+.message {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #ffcc00;
+  color: #000;
+  padding: 20px;
+  border: 2px solid #333;
+  border-radius: 10px;
+  font-size: 20px;
+  text-transform: uppercase;
+  z-index: 9999;
+  text-align: center;
+  width: 80%;
+  max-width: 300px;
+}
+</style>
+</head>
+<body>
+
+<div class="main-container">
+  <h4>CARGA DE ACTIVIDADES EN AFINCON</h4>
+
+  <div class="tab-container">
+    <div class="tab active" id="tabJuego">Juego</div>
+    <div class="tab" id="tabRutina">Rutina</div>
+  </div>
+
+  <form id="gameForm" class="active">
+    <label for="gameCode">Código del Juego:</label>
+    <input type="text" id="gameCode" required>
+    <label for="gameName">Nombre del Juego:</label>
+    <input type="text" id="gameName" required>
+    <label for="gameTitle">Título del Juego:</label>
+    <input type="text" id="gameTitle" required>
+    <label for="gameDesc">Descripción / Características:</label>
+    <textarea id="gameDesc" rows="4"></textarea>
+    <button type="submit">Guardar Juego</button>
+  </form>
+
+  <form id="rutinaForm">
+    <label for="rutinaCode">Código de la Rutina:</label>
+    <input type="text" id="rutinaCode" required>
+    <label for="rutinaName">Nombre de la Rutina:</label>
+    <input type="text" id="rutinaName" required>
+    <label for="rutinaDesc">Descripción de la Rutina:</label>
+    <textarea id="rutinaDesc" rows="3"></textarea>
+    
+    <label for="rutinaJuegos">Seleccionar Juegos:</label>
+    <div style="display:flex; gap:10px; align-items: stretch;">
+      <select id="rutinaJuegos" style="flex:1;"></select>
+      <button type="button" id="addJuegoBtn">+</button>
+    </div>
+
+    <div id="listaJuegos"></div>
+    <button type="submit">Guardar Rutina</button>
+  </form>
+
+  <div class="back-buttons">
+    <button id="volverBtn">Volver al Panel</button>
+    <button id="cerrarBtn">Cerrar Sesión</button>
+  </div>
+</div>
+
+<div class="message" id="message"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+// === Config Firebase ===
+const firebaseConfig = {
+  apiKey: "AIzaSyBVZaysx9d6u6P13DYINPtcinpf79Sgx4U",
+  authDomain: "juego001-469b6.firebaseapp.com",
+  databaseURL: "https://juego001-469b6-default-rtdb.firebaseio.com",
+  projectId: "juego001-469b6",
+  storageBucket: "juego001-469b6.appspot.com",
+  messagingSenderId: "528847999661",
+  appId: "1:528847999661:web:6085a104fe64262a042c24"
+};
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+const auth = getAuth(app);
+
+// === LOGIN AUTOMÁTICO INVISIBLE ===
+const storedEmail = localStorage.getItem("adminEmail");
+const storedPass = localStorage.getItem("adminPassword");
+
+if (storedEmail && storedPass) {
+  signInWithEmailAndPassword(auth, storedEmail, storedPass)
+    .catch(err => console.warn("Error en login automático:", err.message));
+}
+
+// === ELEMENTOS ===
+const panel = document.querySelector(".main-container");
+const tabJuego = document.getElementById('tabJuego');
+const tabRutina = document.getElementById('tabRutina');
+const gameForm = document.getElementById('gameForm');
+const rutinaForm = document.getElementById('rutinaForm');
+const volverBtn = document.getElementById('volverBtn');
+const cerrarBtn = document.getElementById('cerrarBtn');
+const rutinaJuegosSelect = document.getElementById('rutinaJuegos');
+const listaJuegos = document.getElementById('listaJuegos');
+const addJuegoBtn = document.getElementById('addJuegoBtn');
+let juegosSeleccionados = [];
+
+// === Inicialización llaves ===
+if (!localStorage.getItem("entrarA")) localStorage.setItem("entrarA", Math.floor(1000 + Math.random()*9000));
+if (!localStorage.getItem("entrarB")) localStorage.setItem("entrarB", "NO");
+let entrarA = localStorage.getItem("entrarA");
+let entrarB = localStorage.getItem("entrarB");
+
+// === Mensajes secuenciales ===
+let mensajePendiente=null, mensajeSecundario=null, audioPrimero=null, audioSegundo=null;
+
+function setMensajesPendientes(msg1,msg2,aud1,aud2){
+  mensajePendiente=msg1; mensajeSecundario=msg2; audioPrimero=aud1; audioSegundo=aud2;
+}
+function mostrarMensajesSecuenciales(msg1,msg2,aud1,aud2){
+  const messageEl=document.getElementById("message");
+  messageEl.textContent=msg1;
+  messageEl.style.display="block";
+  const a1=new Audio(aud1);
+  a1.play().catch(e=>console.warn("Audio 1:",e));
+  a1.onended=()=>{
+    messageEl.textContent=msg2;
+    const a2=new Audio(aud2);
+    a2.play().catch(e=>console.warn("Audio 2:",e));
+    a2.onended=()=>{ window.location.href="../index.html"; }
+  };
+}
+window.addEventListener("click",()=>{
+  if(mensajePendiente && mensajeSecundario){
+    mostrarMensajesSecuenciales(mensajePendiente,mensajeSecundario,audioPrimero,audioSegundo);
+    mensajePendiente=mensajeSecundario=audioPrimero=audioSegundo=null;
+  }
+});
+
+// === Acceso denegado ===
+function accesoDenegado(){
+  panel.style.display="none";
+  setMensajesPendientes(
+    "ACCESO DENEGADO.",
+    "SE TE REDIRIGIRÁ AL INICIO.",
+    "sound/fx/denegado.mp3",
+    "sound/fx/redireccionando.mp3"
+  );
+}
+
+// === LOGIN AUTOMÁTICO ===
+onAuthStateChanged(auth, async (user)=>{
+  if(!user){ accesoDenegado(); return; }
+  const esAdmin = user.email==="gbelt@escuela.com";
+  if(!esAdmin || entrarA!==entrarB){ accesoDenegado(); return; }
+
+  // Acceso correcto → reset llaves
+  localStorage.setItem("entrarB","NO");
+  entrarB="NO";
+  entrarA=Math.floor(1000 + Math.random()*9000);
+  localStorage.setItem("entrarA",entrarA);
+
+  panel.style.display="block";
+  await cargarJuegosDisponibles();
+});
+
+// === TABS ===
+tabJuego.addEventListener('click', ()=>{
+  tabJuego.classList.add('active');
+  tabRutina.classList.remove('active');
+  gameForm.classList.add('active');
+  rutinaForm.classList.remove('active');
+});
+tabRutina.addEventListener('click', ()=>{
+  tabRutina.classList.add('active');
+  tabJuego.classList.remove('active');
+  rutinaForm.classList.add('active');
+  gameForm.classList.remove('active');
+});
+
+// === FUNCIONES JUEGOS ===
+async function writeGame(gameCode,gameData){
+  try{ await set(ref(database, `listadejuegos/${gameCode}`), gameData); }
+  catch(e){ alert("Error al guardar: "+e.message); }
+}
+gameForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const code = gameCode.value.trim();
+  const name = gameName.value.trim();
+  const title = gameTitle.value.trim();
+  const desc = gameDesc.value.trim();
+  if(!code||!name||!title){ alert("Completa todos los campos."); return; }
+  await writeGame(code,{code,name,title,description:desc});
+  alert("✅ Juego guardado.");
+  gameForm.reset();
+  await cargarJuegosDisponibles();
+});
+
+// === CARGAR JUEGOS ===
+async function cargarJuegosDisponibles(){
+  const snapshot = await get(child(ref(database),'listadejuegos'));
+  rutinaJuegosSelect.innerHTML='';
+  if(snapshot.exists()){
+    const juegos = snapshot.val();
+    Object.values(juegos).forEach(j=>{
+      const opt = document.createElement('option');
+      opt.value=j.code; opt.textContent=j.title;
+      rutinaJuegosSelect.appendChild(opt);
+    });
+  }
+}
+
+// === RUTINAS ===
+addJuegoBtn.addEventListener('click', ()=>{
+  const opt = rutinaJuegosSelect.options[rutinaJuegosSelect.selectedIndex];
+  if(!opt) return;
+  if(juegosSeleccionados.find(j=>j.code===opt.value)) return;
+  juegosSeleccionados.push({code:opt.value,title:opt.textContent});
+  const div = document.createElement('div');
+  div.className='juego-item';
+  div.innerHTML=`<span>${opt.textContent}</span><button class="remove-btn">✖</button>`;
+  div.querySelector('.remove-btn').addEventListener('click', ()=>{
+    juegosSeleccionados=juegosSeleccionados.filter(j=>j.code!==opt.value);
+    div.remove();
+  });
+  listaJuegos.appendChild(div);
+});
+
+rutinaForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const code=rutinaCode.value.trim();
+  const name=rutinaName.value.trim();
+  const desc=rutinaDesc.value.trim();
+  if(!code||!name||juegosSeleccionados.length===0){ alert("Completa todos los campos y agrega al menos un juego."); return; }
+  await set(ref(database, `rutinas/${code}`), {name,description:desc,juegos:juegosSeleccionados});
+  alert("✅ Rutina guardada correctamente.");
+  rutinaForm.reset(); listaJuegos.innerHTML=''; juegosSeleccionados=[];
+});
+
+// === BOTONES VOLVER / CERRAR ===
+volverBtn.addEventListener('click', ()=>{
+  localStorage.setItem("entrarB", localStorage.getItem("entrarA"));
+  window.location.href="../panel.html";
+});
+cerrarBtn.addEventListener('click', async ()=>{
+  localStorage.removeItem('uid');
+  localStorage.removeItem('ActualUs');
+  localStorage.removeItem('correo');
+  localStorage.removeItem('password');
+  localStorage.removeItem('adminEmail');
+  localStorage.removeItem('adminPassword');
+  localStorage.removeItem('entrarA');
+  localStorage.removeItem('entrarB');
+  await signOut(auth);
+  window.location.href="../index.html";
+});
+</script>
+</body>
+</html>
